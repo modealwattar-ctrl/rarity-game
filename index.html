@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>تحدّي الندرة</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚖</div>
+      <div>
+        <h2>تحدّي الندرة</h2>
+        <span>اختبر ذكاءك واكتشف الأندر</span>
+      </div>
+    </div>
+    <button class="settings-btn" id="settingsBtn">⚙</button>
+  </header>
+
+  <main>
+
+    <!-- الصفحة الرئيسية -->
+    <section class="page active" id="homePage">
+
+      <div class="hero">
+        <div class="hero-label">تحدّي العقول بدأ</div>
+        <h1>هل تستطيع إيجاد<br><span>الإجابة الأندر؟</span></h1>
+        <p>
+          تحدَّ صديقك في معركة ذكاء وندرة.
+          إجابة واحدة قد تقلب النتيجة بالكامل!
+        </p>
+        <div class="hero-symbol">⚖</div>
+      </div>
+
+      <div class="main-actions">
+        <button class="primary-btn" id="createBtn">
+          <span>＋</span>
+          إنشاء غرفة جديدة
+        </button>
+
+        <div class="join-card">
+          <h3>الانضمام إلى غرفة</h3>
+          <p>أدخل رمز الغرفة الذي أرسله لك صديقك</p>
+          <input
+            id="roomCodeInput"
+            type="text"
+            maxlength="6"
+            placeholder="مثلاً: A8K92B"
+            autocomplete="off"
+          >
+          <button class="secondary-btn" id="joinBtn">
+            دخول الغرفة ←
+          </button>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature">
+          <span>👥</span>
+          <strong>لاعبان</strong>
+          <small>منافسة مباشرة</small>
+        </div>
+        <div class="feature">
+          <span>🧠</span>
+          <strong>ذكاء اصطناعي</strong>
+          <small>تقييم الإجابات</small>
+        </div>
+        <div class="feature">
+          <span>🏆</span>
+          <strong>1000 نقطة</strong>
+          <small>أقصى ندرة</small>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- إنشاء غرفة -->
+    <section class="page" id="createPage">
+      <button class="back-btn" data-page="homePage">→ رجوع</button>
+
+      <div class="section-heading">
+        <span class="section-icon">🏠</span>
+        <h1>إنشاء غرفة</h1>
+        <p>جهّز المنافسة وانتظر صديقك.</p>
+      </div>
+
+      <div class="panel">
+        <h3>عدد الجولات</h3>
+
+        <div class="round-options">
+          <button class="round-option selected" data-rounds="5">
+            <strong>5</strong>
+            <span>جولات</span>
+          </button>
+
+          <button class="round-option" data-rounds="10">
+            <strong>10</strong>
+            <span>جولات</span>
+          </button>
+        </div>
+
+        <button class="primary-btn full" id="confirmCreate">
+          إنشاء الغرفة
+        </button>
+      </div>
+    </section>
+
+    <!-- انتظار اللاعبين -->
+    <section class="page" id="waitingPage">
+      <button class="back-btn" data-page="homePage">→ الرئيسية</button>
+
+      <div class="waiting-content">
+        <div class="waiting-icon">👥</div>
+        <h1>غرفتك جاهزة!</h1>
+        <p>أرسل رمز الغرفة إلى صديقك.</p>
+
+        <div class="room-code-box">
+          <small>رمز الغرفة</small>
+          <div class="room-code" id="generatedCode">------</div>
+          <button class="copy-btn" id="copyCodeBtn">نسخ الرمز</button>
+        </div>
+
+        <div class="players-box">
+          <div class="player">
+            <div class="avatar">👤</div>
+            <strong>أنت</strong>
+            <span class="online-status">متصل</span>
+          </div>
+
+          <div class="vs">VS</div>
+
+          <div class="player">
+            <div class="avatar">❔</div>
+            <strong>الخصم</strong>
+            <span class="waiting-status" id="opponentStatus">بانتظار اللاعب</span>
+          </div>
+        </div>
+
+        <div class="waiting-note">
+          هذه معاينة محلية. سنفعّل الاتصال الحقيقي في مرحلة الأونلاين.
+        </div>
+
+        <button class="primary-btn full" id="startPreviewBtn">
+          معاينة شاشة اللعب
+        </button>
+      </div>
+    </section>
+
+    <!-- شاشة اللعب -->
+    <section class="page" id="gamePage">
+      <button class="back-btn" data-page="homePage">→ الرئيسية</button>
+
+      <div class="game-header">
+        <span>الجولة <b id="roundNumber">1</b></span>
+        <span class="timer">⏱ <b>40</b> ثانية</span>
+      </div>
+
+      <div class="question-card">
+        <span class="question-label">سؤال الجولة</span>
+        <h2 id="questionText">اذكر دولة إفريقية غير مشهورة.</h2>
+        <p>فكّر جيداً، فقد تكون إجابتك هي الأندر!</p>
+      </div>
+
+      <div class="answer-card">
+        <label for="answerInput">إجابتك</label>
+        <input id="answerInput" placeholder="اكتب إجابتك هنا..." />
+        <button class="primary-btn full" id="submitAnswerBtn">
+          إرسال الإجابة
+        </button>
+        <p id="answerMessage" class="answer-message"></p>
+      </div>
+
+      <div class="score-preview">
+        <span>نقاط الندرة</span>
+        <strong>؟ / 1000</strong>
+        <small>سيظهر التقييم بعد كشف الإجابتين.</small>
+      </div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="page" id="settingsPage">
+      <button class="back-btn" data-page="homePage">→ رجوع</button>
+      <div class="section-heading">
+        <span class="section-icon">⚙</span>
+        <h1>الإعدادات</h1>
+        <p>إعدادات اللعبة ستتوفر تدريجياً.</p>
+      </div>
+      <div class="panel">
+        <h3>تحدّي الندرة</h3>
+        <p>الإصدار الأول - نسخة تجريبية</p>
+        <p>اللغة: العربية</p>
+        <p>مدة الجولة: 40 ثانية</p>
+        <p>نظام النقاط: من 0 إلى 1000</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>تحدّي الندرة</span>
+    <span>صُمّم للمنافسة الذكية</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+  
+</body>
+</html>
