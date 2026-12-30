@@ -1,3 +1,4 @@
+
 import { GAME_CONFIG, firebaseConfig } from "./config.js";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
@@ -17,9 +18,9 @@ import {
   runTransaction
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-// ==============================
-// 1. الاتصال بـ Firebase
-// ==============================
+// =====================================
+// 1. Firebase
+// =====================================
 
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
@@ -34,7 +35,28 @@ let currentRole = null;
 let stopRoomListener = null;
 let gamePageOpened = false;
 
-// تسجيل دخول اللاعب
+// =====================================
+// 2. إعدادات المباراة
+// =====================================
+
+let selectedMode = "classic";
+let selectedRounds = 5;
+let selectedAnswerTime = 40;
+
+const modeNames = {
+  classic: "كلاسيكي",
+  geography: "جغرافيا",
+  anime: "أنمي",
+  sports: "رياضة",
+  history: "تاريخ",
+  science: "علوم",
+  animals: "حيوانات",
+  gaming: "ألعاب إلكترونية",
+  movies: "أفلام ومسلسلات",
+  culture: "ثقافة وتفكير"
+};
+
+// تسجيل اللاعب
 async function initializePlayer() {
   try {
     const result = await signInAnonymously(auth);
@@ -48,10 +70,7 @@ async function initializePlayer() {
   } catch (error) {
     console.error("Firebase error:", error);
 
-    alert(
-      "تعذّر الاتصال بـ Firebase.\n" +
-      "تأكد من الإنترنت وإعدادات المشروع."
-    );
+    alert("تعذّر الاتصال بـ Firebase. تحقق من الإنترنت.");
   }
 }
 
@@ -64,17 +83,14 @@ onAuthStateChanged(auth, user => {
 
 initializePlayer();
 
-
-// ==============================
-// 2. التنقل بين الصفحات
-// ==============================
+// =====================================
+// 3. التنقل
+// =====================================
 
 const pages = document.querySelectorAll(".page");
 
 function showPage(pageId) {
-  pages.forEach(page => {
-    page.classList.remove("active");
-  });
+  pages.forEach(page => page.classList.remove("active"));
 
   const target = document.getElementById(pageId);
 
@@ -84,51 +100,88 @@ function showPage(pageId) {
   }
 }
 
-// أزرار الرجوع
 document.querySelectorAll(".back-btn").forEach(button => {
   button.addEventListener("click", () => {
     showPage(button.dataset.page);
   });
 });
 
-// الإعدادات
 document.getElementById("settingsBtn").addEventListener("click", () => {
   showPage("settingsPage");
 });
 
+document.getElementById("createBtn").addEventListener("click", () => {
+  showPage("createPage");
+});
 
-// ==============================
-// 3. اختيار عدد الجولات
-// ==============================
+// =====================================
+// 4. اختيار وضع اللعب
+// =====================================
 
-let selectedRounds = 5;
+const modeButtons = document.querySelectorAll(".mode-option");
 
-document.querySelectorAll(".round-option").forEach(button => {
+modeButtons.forEach(button => {
   button.addEventListener("click", () => {
 
-    document.querySelectorAll(".round-option").forEach(item => {
+    modeButtons.forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+    selectedMode = button.dataset.mode;
+
+    console.log("Selected mode:", selectedMode);
+  });
+});
+
+// =====================================
+// 5. اختيار عدد الجولات
+// =====================================
+
+const roundButtons = document.querySelectorAll(
+  "#createPage .round-option"
+);
+
+roundButtons.forEach(button => {
+  button.addEventListener("click", () => {
+
+    roundButtons.forEach(item => {
       item.classList.remove("selected");
     });
 
     button.classList.add("selected");
 
     selectedRounds = Number(button.dataset.rounds);
+
+    console.log("Selected rounds:", selectedRounds);
   });
 });
 
+// =====================================
+// 6. اختيار مدة الإجابة
+// =====================================
 
-// ==============================
-// 4. الانتقال إلى إنشاء غرفة
-// ==============================
+const timeButtons = document.querySelectorAll(".time-option");
 
-document.getElementById("createBtn").addEventListener("click", () => {
-  showPage("createPage");
+timeButtons.forEach(button => {
+  button.addEventListener("click", () => {
+
+    timeButtons.forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+    selectedAnswerTime = Number(button.dataset.time);
+
+    console.log("Selected answer time:", selectedAnswerTime);
+  });
 });
 
-
-// ==============================
-// 5. إنشاء رمز الغرفة
-// ==============================
+// =====================================
+// 7. رمز الغرفة
+// =====================================
 
 function generateRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -142,10 +195,9 @@ function generateRoomCode() {
   return code;
 }
 
-
-// ==============================
-// 6. مراقبة الغرفة
-// ==============================
+// =====================================
+// 8. مراقبة الغرفة
+// =====================================
 
 function listenToRoom() {
 
@@ -174,24 +226,37 @@ function listenToRoom() {
       opponentStatus.textContent = "بانتظار اللاعب...";
     }
 
-    // إذا بدأ المضيف اللعبة، ينتقل اللاعبان
+    // عرض إعدادات الغرفة المستلمة
+    selectedMode = room.mode || "classic";
+    selectedRounds = room.rounds || 5;
+    selectedAnswerTime = room.answerTime || 40;
+
+    // بدء المباراة عند تغيير الحالة
     if (room.status === "playing" && !gamePageOpened) {
 
       gamePageOpened = true;
 
       document.getElementById("roundNumber").textContent = "1";
 
+      const timerValue = document.getElementById("timerValue");
+
+      if (timerValue) {
+        timerValue.textContent = selectedAnswerTime;
+      }
+
       showPage("gamePage");
 
       console.log("Game started!");
+      console.log("Mode:", selectedMode);
+      console.log("Rounds:", selectedRounds);
+      console.log("Time:", selectedAnswerTime);
     }
   });
 }
 
-
-// ==============================
-// 7. إنشاء غرفة حقيقية
-// ==============================
+// =====================================
+// 9. إنشاء غرفة حقيقية
+// =====================================
 
 document.getElementById("confirmCreate").addEventListener("click", async () => {
 
@@ -212,18 +277,17 @@ document.getElementById("confirmCreate").addEventListener("click", async () => {
     for (let attempt = 0; attempt < 5; attempt++) {
 
       const code = generateRoomCode();
-
       const roomRef = ref(database, "rooms/" + code);
 
       const existingRoom = await get(roomRef);
 
-      if (existingRoom.exists()) {
-        continue;
-      }
+      if (existingRoom.exists()) continue;
 
       const roomData = {
         hostUid: currentUser.uid,
         rounds: selectedRounds,
+        mode: selectedMode,
+        answerTime: selectedAnswerTime,
         status: "waiting",
         createdAt: Date.now()
       };
@@ -237,11 +301,10 @@ document.getElementById("confirmCreate").addEventListener("click", async () => {
         currentRole = "host";
 
         created = true;
-
         break;
 
       } catch (error) {
-        console.log("Room creation attempt failed:", error);
+        console.error("Room creation attempt:", error);
       }
     }
 
@@ -255,6 +318,13 @@ document.getElementById("confirmCreate").addEventListener("click", async () => {
     document.getElementById("opponentStatus").textContent =
       "بانتظار اللاعب...";
 
+    const waitingNote = document.querySelector(".waiting-note");
+
+    if (waitingNote) {
+      waitingNote.textContent =
+        "الغرفة متصلة بالإنترنت. بانتظار انضمام صديقك.";
+    }
+
     gamePageOpened = false;
 
     listenToRoom();
@@ -262,15 +332,17 @@ document.getElementById("confirmCreate").addEventListener("click", async () => {
     showPage("waitingPage");
 
     console.log("Room created:", currentRoomCode);
+    console.log("Room settings:", {
+      mode: selectedMode,
+      rounds: selectedRounds,
+      answerTime: selectedAnswerTime
+    });
 
   } catch (error) {
 
     console.error("Create room error:", error);
 
-    alert(
-      "لم نتمكن من إنشاء الغرفة.\n" +
-      "تحقق من قواعد قاعدة البيانات واتصال الإنترنت."
-    );
+    alert("لم نتمكن من إنشاء الغرفة. تحقق من اتصال Firebase.");
 
   } finally {
 
@@ -279,10 +351,9 @@ document.getElementById("confirmCreate").addEventListener("click", async () => {
   }
 });
 
-
-// ==============================
-// 8. نسخ رمز الغرفة
-// ==============================
+// =====================================
+// 10. نسخ رمز الغرفة
+// =====================================
 
 document.getElementById("copyCodeBtn").addEventListener("click", async () => {
 
@@ -296,17 +367,13 @@ document.getElementById("copyCodeBtn").addEventListener("click", async () => {
 
   } catch {
 
-    alert(
-      "تعذّر النسخ تلقائياً.\n" +
-      "يمكنك نسخ الرمز يدوياً."
-    );
+    alert("تعذّر النسخ تلقائياً. انسخ الرمز يدوياً.");
   }
 });
 
-
-// ==============================
-// 9. الانضمام إلى غرفة حقيقية
-// ==============================
+// =====================================
+// 11. الانضمام إلى غرفة
+// =====================================
 
 document.getElementById("joinBtn").addEventListener("click", async () => {
 
@@ -316,7 +383,6 @@ document.getElementById("joinBtn").addEventListener("click", async () => {
   }
 
   const input = document.getElementById("roomCodeInput");
-
   const code = input.value.trim().toUpperCase();
 
   if (code.length !== GAME_CONFIG.roomCodeLength) {
@@ -332,7 +398,6 @@ document.getElementById("joinBtn").addEventListener("click", async () => {
   try {
 
     const roomRef = ref(database, "rooms/" + code);
-
     const roomSnapshot = await get(roomRef);
 
     if (!roomSnapshot.exists()) {
@@ -357,20 +422,16 @@ document.getElementById("joinBtn").addEventListener("click", async () => {
       "rooms/" + code + "/player2Uid"
     );
 
-    // حجز مكان اللاعب الثاني بشكل آمن
     const result = await runTransaction(
       player2Ref,
       currentValue => {
-
         if (currentValue === null) {
           return currentUser.uid;
         }
 
         return;
       },
-      {
-        applyLocally: false
-      }
+      { applyLocally: false }
     );
 
     if (!result.committed) {
@@ -387,34 +448,37 @@ document.getElementById("joinBtn").addEventListener("click", async () => {
     document.getElementById("opponentStatus").textContent =
       "تم الانضمام، بانتظار بدء اللعبة...";
 
+    const waitingNote = document.querySelector(".waiting-note");
+
+    if (waitingNote) {
+      waitingNote.textContent =
+        "تم الاتصال بالغرفة. بانتظار المضيف لبدء المباراة.";
+    }
+
     gamePageOpened = false;
 
     listenToRoom();
 
     showPage("waitingPage");
 
-    console.log("Successfully joined room:", code);
+    console.log("Joined room:", code);
 
   } catch (error) {
 
     console.error("Join room error:", error);
 
-    alert(
-      "تعذّر الانضمام إلى الغرفة.\n" +
-      "تحقق من الاتصال وقواعد Firebase."
-    );
+    alert("تعذّر الانضمام إلى الغرفة. تحقق من الاتصال والقواعد.");
 
   } finally {
 
     joinButton.disabled = false;
-    joinButton.textContent = "انضمام";
+    joinButton.textContent = "دخول الغرفة ←";
   }
 });
 
-
-// ==============================
-// 10. بدء اللعبة من المضيف
-// ==============================
+// =====================================
+// 12. بدء المباراة
+// =====================================
 
 document.getElementById("startPreviewBtn").addEventListener("click", async () => {
 
@@ -454,7 +518,7 @@ document.getElementById("startPreviewBtn").addEventListener("click", async () =>
       "playing"
     );
 
-    console.log("Game status changed to playing.");
+    console.log("Game started.");
 
   } catch (error) {
 
@@ -464,15 +528,13 @@ document.getElementById("startPreviewBtn").addEventListener("click", async () =>
   }
 });
 
-
-// ==============================
-// 11. إرسال إجابة تجريبية
-// ==============================
+// =====================================
+// 13. إرسال إجابة تجريبية
+// =====================================
 
 document.getElementById("submitAnswerBtn").addEventListener("click", () => {
 
   const answer = document.getElementById("answerInput").value.trim();
-
   const message = document.getElementById("answerMessage");
 
   if (!answer) {
@@ -481,10 +543,9 @@ document.getElementById("submitAnswerBtn").addEventListener("click", () => {
   }
 
   message.textContent =
-    "هذه إجابة تجريبية. سيتم ربطها بنظام الإجابات والذكاء الاصطناعي لاحقاً.";
+    "تم استلام الإجابة التجريبية. التحقق الذكي سيضاف لاحقاً.";
 
   document.getElementById("submitAnswerBtn").disabled = true;
-
   document.getElementById("submitAnswerBtn").textContent =
     "تم إرسال الإجابة";
 });

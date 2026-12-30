@@ -513,3 +513,160 @@ footer {
     padding: 42px;
   }
 }
+
+/* ==============================
+   أوضاع اللعب العشرة
+============================== */
+
+.panel > p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 7px;
+  line-height: 1.8;
+}
+
+.mode-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.mode-option {
+  min-width: 0;
+  min-height: 112px;
+  padding: 13px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #f8fafd;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  text-align: center;
+}
+
+.mode-option > span {
+  font-size: 25px;
+}
+
+.mode-option strong {
+  font-size: 12px;
+}
+
+.mode-option small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.mode-option.selected {
+  border-color: var(--primary);
+  background: #edf2fa;
+}
+
+.mode-option.selected strong {
+  color: var(--primary);
+}
+
+.mode-option:hover,
+.time-option:hover,
+.round-option:hover {
+  border-color: var(--primary);
+}
+
+/* ==============================
+   الفواصل بين الإعدادات
+============================== */
+
+.setting-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 25px 0;
+}
+
+/* ==============================
+   مدة الإجابة
+============================== */
+
+.time-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.time-option {
+  background: #f8fafd;
+  border: 2px solid var(--border);
+  border-radius: 13px;
+  padding: 15px 5px;
+  color: var(--text);
+}
+
+.time-option strong {
+  display: block;
+  font-size: 25px;
+  color: var(--primary);
+}
+
+.time-option span {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.time-option.selected {
+  border-color: var(--primary);
+  background: #edf2fa;
+}
+
+.time-option.selected strong {
+  color: var(--primary-dark);
+}
+
+/* ==============================
+   حالات الأزرار
+============================== */
+
+.mode-option:focus-visible,
+.time-option:focus-visible,
+.round-option:focus-visible {
+  outline: 3px solid #9aafd0;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   تحسين عرض الجوال
+============================== */
+
+@media (max-width: 360px) {
+  .mode-options {
+    gap: 7px;
+  }
+
+  .mode-option {
+    min-height: 105px;
+    padding: 10px 5px;
+  }
+
+  .mode-option strong {
+    font-size: 11px;
+  }
+
+  .mode-option small {
+    font-size: 9px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+}

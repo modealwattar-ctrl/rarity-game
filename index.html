@@ -78,17 +78,88 @@
 
     </section>
 
-    <!-- إنشاء غرفة -->
+    <!-- إنشاء مباراة -->
     <section class="page" id="createPage">
+
       <button class="back-btn" data-page="homePage">→ رجوع</button>
 
       <div class="section-heading">
         <span class="section-icon">🏠</span>
-        <h1>إنشاء غرفة</h1>
-        <p>جهّز المنافسة وانتظر صديقك.</p>
+        <h1>إنشاء مباراة</h1>
+        <p>اختر وضع اللعب وجهّز منافستك.</p>
       </div>
 
       <div class="panel">
+
+        <h3>وضع اللعب</h3>
+        <p>اختر المجال الذي تريد التحدي فيه.</p>
+
+        <div class="mode-options">
+
+          <button class="mode-option selected" data-mode="classic">
+            <span>🎲</span>
+            <strong>كلاسيكي</strong>
+            <small>جميع المجالات</small>
+          </button>
+
+          <button class="mode-option" data-mode="geography">
+            <span>🌍</span>
+            <strong>جغرافيا</strong>
+            <small>دول ومدن ومعالم</small>
+          </button>
+
+          <button class="mode-option" data-mode="anime">
+            <span>⛩️</span>
+            <strong>أنمي</strong>
+            <small>شخصيات وأعمال</small>
+          </button>
+
+          <button class="mode-option" data-mode="sports">
+            <span>🏆</span>
+            <strong>رياضة</strong>
+            <small>رياضات متنوعة</small>
+          </button>
+
+          <button class="mode-option" data-mode="history">
+            <span>🏛️</span>
+            <strong>تاريخ</strong>
+            <small>حضارات وأحداث</small>
+          </button>
+
+          <button class="mode-option" data-mode="science">
+            <span>🔬</span>
+            <strong>علوم</strong>
+            <small>اكتشافات واختراعات</small>
+          </button>
+
+          <button class="mode-option" data-mode="animals">
+            <span>🦁</span>
+            <strong>حيوانات</strong>
+            <small>كائنات وطبيعة</small>
+          </button>
+
+          <button class="mode-option" data-mode="gaming">
+            <span>🎮</span>
+            <strong>ألعاب</strong>
+            <small>ألعاب إلكترونية</small>
+          </button>
+
+          <button class="mode-option" data-mode="movies">
+            <span>🎬</span>
+            <strong>أفلام ومسلسلات</strong>
+            <small>أعمال وشخصيات</small>
+          </button>
+
+          <button class="mode-option" data-mode="culture">
+            <span>🧠</span>
+            <strong>ثقافة وتفكير</strong>
+            <small>معلومات وفن وأدب</small>
+          </button>
+
+        </div>
+
+        <div class="setting-divider"></div>
+
         <h3>عدد الجولات</h3>
 
         <div class="round-options">
@@ -103,14 +174,39 @@
           </button>
         </div>
 
+        <div class="setting-divider"></div>
+
+        <h3>مدة الإجابة</h3>
+
+        <div class="time-options">
+
+          <button class="time-option" data-time="30">
+            <strong>30</strong>
+            <span>ثانية</span>
+          </button>
+
+          <button class="time-option selected" data-time="40">
+            <strong>40</strong>
+            <span>ثانية</span>
+          </button>
+
+          <button class="time-option" data-time="60">
+            <strong>60</strong>
+            <span>ثانية</span>
+          </button>
+
+        </div>
+
         <button class="primary-btn full" id="confirmCreate">
           إنشاء الغرفة
         </button>
+
       </div>
     </section>
 
     <!-- انتظار اللاعبين -->
     <section class="page" id="waitingPage">
+
       <button class="back-btn" data-page="homePage">→ الرئيسية</button>
 
       <div class="waiting-content">
@@ -141,22 +237,24 @@
         </div>
 
         <div class="waiting-note">
-          هذه معاينة محلية. سنفعّل الاتصال الحقيقي في مرحلة الأونلاين.
+          الغرفة متصلة بالإنترنت. بانتظار صديقك.
         </div>
 
         <button class="primary-btn full" id="startPreviewBtn">
-          معاينة شاشة اللعب
+          بدء المباراة
         </button>
       </div>
+
     </section>
 
     <!-- شاشة اللعب -->
     <section class="page" id="gamePage">
+
       <button class="back-btn" data-page="homePage">→ الرئيسية</button>
 
       <div class="game-header">
         <span>الجولة <b id="roundNumber">1</b></span>
-        <span class="timer">⏱ <b>40</b> ثانية</span>
+        <span class="timer">⏱ <b id="timerValue">40</b> ثانية</span>
       </div>
 
       <div class="question-card">
@@ -179,16 +277,20 @@
         <strong>؟ / 1000</strong>
         <small>سيظهر التقييم بعد كشف الإجابتين.</small>
       </div>
+
     </section>
 
     <!-- الإعدادات -->
     <section class="page" id="settingsPage">
+
       <button class="back-btn" data-page="homePage">→ رجوع</button>
+
       <div class="section-heading">
         <span class="section-icon">⚙</span>
         <h1>الإعدادات</h1>
         <p>إعدادات اللعبة ستتوفر تدريجياً.</p>
       </div>
+
       <div class="panel">
         <h3>تحدّي الندرة</h3>
         <p>الإصدار الأول - نسخة تجريبية</p>
@@ -196,6 +298,7 @@
         <p>مدة الجولة: 40 ثانية</p>
         <p>نظام النقاط: من 0 إلى 1000</p>
       </div>
+
     </section>
 
   </main>
@@ -206,6 +309,6 @@
   </footer>
 
   <script type="module" src="app.js"></script>
-  
+
 </body>
 </html>
