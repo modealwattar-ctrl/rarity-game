@@ -670,3 +670,44 @@ button:disabled {
     padding: 15px;
   }
 }
+
+/* Player Count Selection */
+
+.player-count-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 15px 0 22px;
+}
+
+.player-count-option {
+  min-height: 48px;
+  border: 1px solid #dce2eb;
+  border-radius: 12px;
+  background: #f5f7fb;
+  color: #26364f;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.player-count-option:hover {
+  border-color: #263f63;
+}
+
+.player-count-option.selected {
+  background: #263f63;
+  color: #ffffff;
+  border-color: #263f63;
+  box-shadow: 0 3px 8px rgba(38, 63, 99, 0.15);
+}
+
+.player-count-option:active {
+  transform: scale(0.96);
+}
+
+.player-count-option:focus-visible {
+  outline: 2px solid #7894bd;
+  outline-offset: 3px;
+}

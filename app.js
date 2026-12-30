@@ -32,6 +32,7 @@ let firebaseReady = false;
 let currentRoomCode = "";
 let currentRoomRef = null;
 let currentRole = null;
+
 let stopRoomListener = null;
 let gamePageOpened = false;
 
@@ -42,6 +43,7 @@ let gamePageOpened = false;
 let selectedMode = "classic";
 let selectedRounds = 5;
 let selectedAnswerTime = 40;
+let selectedPlayerLimit = 2;
 
 const modeNames = {
   classic: "كلاسيكي",
@@ -56,20 +58,15 @@ const modeNames = {
   culture: "ثقافة وتفكير"
 };
 
-// تسجيل اللاعب
+// =====================================
+// 3. تسجيل اللاعب
+// =====================================
+
 async function initializePlayer() {
   try {
-    const result = await signInAnonymously(auth);
-
-    currentUser = result.user;
-    firebaseReady = true;
-
-    console.log("Firebase connected successfully");
-    console.log("Player ID:", currentUser.uid);
-
+    await signInAnonymously(auth);
   } catch (error) {
-    console.error("Firebase error:", error);
-
+    console.error("Authentication error:", error);
     alert("تعذّر الاتصال بـ Firebase. تحقق من الإنترنت.");
   }
 }
@@ -78,13 +75,19 @@ onAuthStateChanged(auth, user => {
   if (user) {
     currentUser = user;
     firebaseReady = true;
+
+    console.log("Firebase connected successfully");
+    console.log("Player ID:", user.uid);
+  } else {
+    currentUser = null;
+    firebaseReady = false;
   }
 });
 
 initializePlayer();
 
 // =====================================
-// 3. التنقل
+// 4. التنقل
 // =====================================
 
 const pages = document.querySelectorAll(".page");
@@ -115,28 +118,22 @@ document.getElementById("createBtn").addEventListener("click", () => {
 });
 
 // =====================================
-// 4. اختيار وضع اللعب
+// 5. اختيار وضع اللعب
 // =====================================
 
 const modeButtons = document.querySelectorAll(".mode-option");
 
 modeButtons.forEach(button => {
   button.addEventListener("click", () => {
-
-    modeButtons.forEach(item => {
-      item.classList.remove("selected");
-    });
-
+    modeButtons.forEach(item => item.classList.remove("selected"));
     button.classList.add("selected");
 
     selectedMode = button.dataset.mode;
-
-    console.log("Selected mode:", selectedMode);
   });
 });
 
 // =====================================
-// 5. اختيار عدد الجولات
+// 6. اختيار عدد الجولات
 // =====================================
 
 const roundButtons = document.querySelectorAll(
@@ -145,47 +142,53 @@ const roundButtons = document.querySelectorAll(
 
 roundButtons.forEach(button => {
   button.addEventListener("click", () => {
-
-    roundButtons.forEach(item => {
-      item.classList.remove("selected");
-    });
-
+    roundButtons.forEach(item => item.classList.remove("selected"));
     button.classList.add("selected");
 
     selectedRounds = Number(button.dataset.rounds);
-
-    console.log("Selected rounds:", selectedRounds);
   });
 });
 
 // =====================================
-// 6. اختيار مدة الإجابة
+// 7. اختيار مدة الإجابة
 // =====================================
 
 const timeButtons = document.querySelectorAll(".time-option");
 
 timeButtons.forEach(button => {
   button.addEventListener("click", () => {
-
-    timeButtons.forEach(item => {
-      item.classList.remove("selected");
-    });
-
+    timeButtons.forEach(item => item.classList.remove("selected"));
     button.classList.add("selected");
 
     selectedAnswerTime = Number(button.dataset.time);
-
-    console.log("Selected answer time:", selectedAnswerTime);
   });
 });
 
 // =====================================
-// 7. رمز الغرفة
+// 8. اختيار عدد اللاعبين
+// =====================================
+
+const playerCountButtons = document.querySelectorAll(
+  ".player-count-option"
+);
+
+playerCountButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    playerCountButtons.forEach(item =>
+      item.classList.remove("selected")
+    );
+
+    button.classList.add("selected");
+    selectedPlayerLimit = Number(button.dataset.players);
+  });
+});
+
+// =====================================
+// 9. رمز الغرفة
 // =====================================
 
 function generateRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
   let code = "";
 
   for (let i = 0; i < GAME_CONFIG.roomCodeLength; i++) {
@@ -196,11 +199,41 @@ function generateRoomCode() {
 }
 
 // =====================================
-// 8. مراقبة الغرفة
+// 10. إدارة المقاعد
+// =====================================
+
+function getSeatsCount(seats) {
+  return Object.keys(seats || {}).length;
+}
+
+function updatePlayerDisplay(room) {
+  const seats = room.seats || {};
+  const playersCount = getSeatsCount(seats);
+  const maxPlayers = Number(room.maxPlayers || 2);
+
+  const opponentStatus = document.getElementById("opponentStatus");
+  const waitingNote = document.querySelector(".waiting-note");
+
+  if (opponentStatus) {
+    opponentStatus.textContent =
+      `${playersCount} / ${maxPlayers} لاعبين`;
+  }
+
+  if (waitingNote && room.status === "waiting") {
+    waitingNote.textContent =
+      playersCount >= maxPlayers
+        ? "الغرفة ممتلئة. يمكنك بدء المباراة."
+        : `بانتظار اللاعبين... ${playersCount} من ${maxPlayers}`;
+  }
+
+  console.log("Players:", playersCount, "/", maxPlayers);
+}
+
+// =====================================
+// 11. مراقبة الغرفة
 // =====================================
 
 function listenToRoom() {
-
   if (stopRoomListener) {
     stopRoomListener();
     stopRoomListener = null;
@@ -209,7 +242,6 @@ function listenToRoom() {
   if (!currentRoomRef) return;
 
   stopRoomListener = onValue(currentRoomRef, snapshot => {
-
     const room = snapshot.val();
 
     if (!room) {
@@ -218,22 +250,13 @@ function listenToRoom() {
       return;
     }
 
-    const opponentStatus = document.getElementById("opponentStatus");
+    updatePlayerDisplay(room);
 
-    if (room.player2Uid) {
-      opponentStatus.textContent = "انضم اللاعب الثاني ✓";
-    } else {
-      opponentStatus.textContent = "بانتظار اللاعب...";
-    }
-
-    // عرض إعدادات الغرفة المستلمة
     selectedMode = room.mode || "classic";
     selectedRounds = room.rounds || 5;
     selectedAnswerTime = room.answerTime || 40;
 
-    // بدء المباراة عند تغيير الحالة
     if (room.status === "playing" && !gamePageOpened) {
-
       gamePageOpened = true;
 
       document.getElementById("roundNumber").textContent = "1";
@@ -248,51 +271,60 @@ function listenToRoom() {
 
       console.log("Game started!");
       console.log("Mode:", selectedMode);
+      console.log("Mode name:", modeNames[selectedMode]);
       console.log("Rounds:", selectedRounds);
       console.log("Time:", selectedAnswerTime);
+      console.log("Players:", getSeatsCount(room.seats));
     }
+  }, error => {
+    console.error("Room listener error:", error);
+    alert("حدث خطأ أثناء متابعة الغرفة.");
   });
 }
 
 // =====================================
-// 9. إنشاء غرفة حقيقية
+// 12. إنشاء غرفة
 // =====================================
 
-document.getElementById("confirmCreate").addEventListener("click", async () => {
+document.getElementById("confirmCreate").addEventListener(
+  "click",
+  async () => {
+    if (!firebaseReady || !currentUser) {
+      alert("انتظر قليلاً حتى يتم الاتصال بالخادم.");
+      return;
+    }
 
-  if (!firebaseReady || !currentUser) {
-    alert("انتظر قليلاً حتى يتم الاتصال بالخادم.");
-    return;
-  }
+    const createButton = document.getElementById("confirmCreate");
 
-  const createButton = document.getElementById("confirmCreate");
+    createButton.disabled = true;
+    createButton.textContent = "جارٍ إنشاء الغرفة...";
 
-  createButton.disabled = true;
-  createButton.textContent = "جارٍ إنشاء الغرفة...";
+    try {
+      let created = false;
 
-  try {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const code = generateRoomCode();
+        const roomRef = ref(database, "rooms/" + code);
 
-    let created = false;
+        const existingRoom = await get(roomRef);
 
-    for (let attempt = 0; attempt < 5; attempt++) {
+        if (existingRoom.exists()) continue;
 
-      const code = generateRoomCode();
-      const roomRef = ref(database, "rooms/" + code);
+        const roomData = {
+          hostUid: currentUser.uid,
 
-      const existingRoom = await get(roomRef);
+          rounds: selectedRounds,
+          mode: selectedMode,
+          answerTime: selectedAnswerTime,
+          maxPlayers: selectedPlayerLimit,
 
-      if (existingRoom.exists()) continue;
+          seats: {
+            "1": currentUser.uid
+          },
 
-      const roomData = {
-        hostUid: currentUser.uid,
-        rounds: selectedRounds,
-        mode: selectedMode,
-        answerTime: selectedAnswerTime,
-        status: "waiting",
-        createdAt: Date.now()
-      };
-
-      try {
+          status: "waiting",
+          createdAt: Date.now()
+        };
 
         await set(roomRef, roomData);
 
@@ -302,250 +334,277 @@ document.getElementById("confirmCreate").addEventListener("click", async () => {
 
         created = true;
         break;
-
-      } catch (error) {
-        console.error("Room creation attempt:", error);
       }
+
+      if (!created) {
+        throw new Error("ROOM_CREATION_FAILED");
+      }
+
+      document.getElementById("generatedCode").textContent =
+        currentRoomCode;
+
+      gamePageOpened = false;
+
+      listenToRoom();
+      showPage("waitingPage");
+
+      console.log("Room created:", currentRoomCode);
+
+    } catch (error) {
+      console.error("Create room error:", error);
+
+      alert(
+        "لم نتمكن من إنشاء الغرفة. تحقق من قواعد Firebase والاتصال."
+      );
+    } finally {
+      createButton.disabled = false;
+      createButton.textContent = "إنشاء الغرفة";
     }
+  }
+);
 
-    if (!created) {
-      throw new Error("ROOM_CREATION_FAILED");
+// =====================================
+// 13. نسخ رمز الغرفة
+// =====================================
+
+document.getElementById("copyCodeBtn").addEventListener(
+  "click",
+  async () => {
+    if (!currentRoomCode) return;
+
+    try {
+      await navigator.clipboard.writeText(currentRoomCode);
+
+      document.getElementById("copyCodeBtn").textContent =
+        "تم النسخ ✓";
+    } catch {
+      alert("تعذّر النسخ تلقائياً. انسخ الرمز يدوياً.");
     }
-
-    document.getElementById("generatedCode").textContent =
-      currentRoomCode;
-
-    document.getElementById("opponentStatus").textContent =
-      "بانتظار اللاعب...";
-
-    const waitingNote = document.querySelector(".waiting-note");
-
-    if (waitingNote) {
-      waitingNote.textContent =
-        "الغرفة متصلة بالإنترنت. بانتظار انضمام صديقك.";
-    }
-
-    gamePageOpened = false;
-
-    listenToRoom();
-
-    showPage("waitingPage");
-
-    console.log("Room created:", currentRoomCode);
-    console.log("Room settings:", {
-      mode: selectedMode,
-      rounds: selectedRounds,
-      answerTime: selectedAnswerTime
-    });
-
-  } catch (error) {
-
-    console.error("Create room error:", error);
-
-    alert("لم نتمكن من إنشاء الغرفة. تحقق من اتصال Firebase.");
-
-  } finally {
-
-    createButton.disabled = false;
-    createButton.textContent = "إنشاء الغرفة";
   }
-});
+);
 
 // =====================================
-// 10. نسخ رمز الغرفة
+// 14. الانضمام إلى غرفة
 // =====================================
 
-document.getElementById("copyCodeBtn").addEventListener("click", async () => {
-
-  if (!currentRoomCode) return;
-
-  try {
-
-    await navigator.clipboard.writeText(currentRoomCode);
-
-    document.getElementById("copyCodeBtn").textContent = "تم النسخ ✓";
-
-  } catch {
-
-    alert("تعذّر النسخ تلقائياً. انسخ الرمز يدوياً.");
-  }
-});
-
-// =====================================
-// 11. الانضمام إلى غرفة
-// =====================================
-
-document.getElementById("joinBtn").addEventListener("click", async () => {
-
-  if (!firebaseReady || !currentUser) {
-    alert("انتظر قليلاً حتى يتم الاتصال بالخادم.");
-    return;
-  }
-
-  const input = document.getElementById("roomCodeInput");
-  const code = input.value.trim().toUpperCase();
-
-  if (code.length !== GAME_CONFIG.roomCodeLength) {
-    alert("أدخل رمزاً مكوّناً من 6 أحرف أو أرقام.");
-    return;
-  }
-
-  const joinButton = document.getElementById("joinBtn");
-
-  joinButton.disabled = true;
-  joinButton.textContent = "جارٍ الانضمام...";
-
-  try {
-
-    const roomRef = ref(database, "rooms/" + code);
-    const roomSnapshot = await get(roomRef);
-
-    if (!roomSnapshot.exists()) {
-      alert("هذه الغرفة غير موجودة.");
+document.getElementById("joinBtn").addEventListener(
+  "click",
+  async () => {
+    if (!firebaseReady || !currentUser) {
+      alert("انتظر قليلاً حتى يتم الاتصال بالخادم.");
       return;
     }
 
-    const room = roomSnapshot.val();
+    const input = document.getElementById("roomCodeInput");
+    const code = input.value.trim().toUpperCase();
 
-    if (room.status !== "waiting") {
-      alert("هذه الغرفة لم تعد تستقبل لاعبين.");
+    if (code.length !== GAME_CONFIG.roomCodeLength) {
+      alert("أدخل رمزاً مكوّناً من 6 أحرف أو أرقام.");
       return;
     }
 
-    if (room.hostUid === currentUser.uid) {
-      alert("لا يمكنك الانضمام إلى غرفتك بنفس الحساب.");
-      return;
-    }
+    const joinButton = document.getElementById("joinBtn");
 
-    const player2Ref = ref(
-      database,
-      "rooms/" + code + "/player2Uid"
-    );
+    joinButton.disabled = true;
+    joinButton.textContent = "جارٍ الانضمام...";
 
-    const result = await runTransaction(
-      player2Ref,
-      currentValue => {
-        if (currentValue === null) {
-          return currentUser.uid;
+    try {
+      const roomRef = ref(database, "rooms/" + code);
+      const roomSnapshot = await get(roomRef);
+
+      if (!roomSnapshot.exists()) {
+        alert("هذه الغرفة غير موجودة.");
+        return;
+      }
+
+      const room = roomSnapshot.val();
+
+      if (room.status !== "waiting") {
+        alert("هذه الغرفة لم تعد تستقبل لاعبين.");
+        return;
+      }
+
+      if (room.hostUid === currentUser.uid) {
+        alert("لا يمكنك الانضمام إلى غرفتك بنفس الحساب.");
+        return;
+      }
+
+      const maxPlayers = Number(room.maxPlayers || 2);
+
+      if (getSeatsCount(room.seats) >= maxPlayers) {
+        alert("الغرفة ممتلئة.");
+        return;
+      }
+
+      let reservedSeat = null;
+
+      // محاولة حجز مقعد متاح بطريقة ذرية
+
+      for (let seatNumber = 2; seatNumber <= maxPlayers; seatNumber++) {
+        const seatRef = ref(
+          database,
+          `rooms/${code}/seats/${seatNumber}`
+        );
+
+        const result = await runTransaction(
+          seatRef,
+          currentSeat => {
+            if (currentSeat !== null) {
+              return;
+            }
+
+            return currentUser.uid;
+          },
+          { applyLocally: false }
+        );
+
+        if (result.committed) {
+          reservedSeat = seatNumber;
+          break;
+        }
+      }
+
+      if (reservedSeat === null) {
+        const latestSnapshot = await get(roomRef);
+
+        if (!latestSnapshot.exists()) {
+          alert("الغرفة لم تعد موجودة.");
+          return;
+        }
+
+        const latestRoom = latestSnapshot.val();
+
+        if (latestRoom.status !== "waiting") {
+          alert("المباراة بدأت بالفعل.");
+        } else {
+          alert("الغرفة ممتلئة، لا توجد أماكن متاحة.");
         }
 
         return;
-      },
-      { applyLocally: false }
-    );
+      }
 
-    if (!result.committed) {
-      alert("الغرفة ممتلئة، يوجد لاعب آخر فيها.");
+      // التحقق من أن المباراة لم تبدأ أثناء الحجز
+
+      const finalSnapshot = await get(roomRef);
+
+      if (!finalSnapshot.exists()) {
+        alert("الغرفة لم تعد موجودة.");
+        return;
+      }
+
+      if (finalSnapshot.val().status !== "waiting") {
+        alert("المباراة بدأت بالفعل.");
+        return;
+      }
+
+      currentRoomCode = code;
+      currentRoomRef = roomRef;
+      currentRole = "guest";
+
+      document.getElementById("generatedCode").textContent = code;
+
+      gamePageOpened = false;
+
+      listenToRoom();
+      showPage("waitingPage");
+
+      console.log("Joined room:", code);
+      console.log("Reserved seat:", reservedSeat);
+
+    } catch (error) {
+      console.error("Join room error:", error);
+
+      alert(
+        "تعذّر الانضمام إلى الغرفة. تحقق من الاتصال وقواعد Firebase."
+      );
+    } finally {
+      joinButton.disabled = false;
+      joinButton.textContent = "دخول الغرفة ←";
+    }
+  }
+);
+
+// =====================================
+// 15. بدء المباراة
+// =====================================
+
+document.getElementById("startPreviewBtn").addEventListener(
+  "click",
+  async () => {
+    if (!currentRoomRef || !currentRoomCode) {
+      alert("لا توجد غرفة نشطة.");
       return;
     }
 
-    currentRoomCode = code;
-    currentRoomRef = roomRef;
-    currentRole = "guest";
-
-    document.getElementById("generatedCode").textContent = code;
-
-    document.getElementById("opponentStatus").textContent =
-      "تم الانضمام، بانتظار بدء اللعبة...";
-
-    const waitingNote = document.querySelector(".waiting-note");
-
-    if (waitingNote) {
-      waitingNote.textContent =
-        "تم الاتصال بالغرفة. بانتظار المضيف لبدء المباراة.";
-    }
-
-    gamePageOpened = false;
-
-    listenToRoom();
-
-    showPage("waitingPage");
-
-    console.log("Joined room:", code);
-
-  } catch (error) {
-
-    console.error("Join room error:", error);
-
-    alert("تعذّر الانضمام إلى الغرفة. تحقق من الاتصال والقواعد.");
-
-  } finally {
-
-    joinButton.disabled = false;
-    joinButton.textContent = "دخول الغرفة ←";
-  }
-});
-
-// =====================================
-// 12. بدء المباراة
-// =====================================
-
-document.getElementById("startPreviewBtn").addEventListener("click", async () => {
-
-  if (!currentRoomRef || !currentRoomCode) {
-    alert("لا توجد غرفة نشطة.");
-    return;
-  }
-
-  if (currentRole !== "host") {
-    alert("المضيف هو من يبدأ اللعبة.");
-    return;
-  }
-
-  try {
-
-    const roomSnapshot = await get(currentRoomRef);
-
-    if (!roomSnapshot.exists()) {
-      alert("الغرفة غير موجودة.");
+    if (currentRole !== "host") {
+      alert("المضيف هو من يبدأ اللعبة.");
       return;
     }
 
-    const room = roomSnapshot.val();
+    const startButton = document.getElementById("startPreviewBtn");
+    startButton.disabled = true;
 
-    if (!room.player2Uid) {
-      alert("انتظر حتى ينضم صديقك أولاً.");
+    try {
+      const roomSnapshot = await get(currentRoomRef);
+
+      if (!roomSnapshot.exists()) {
+        alert("الغرفة غير موجودة.");
+        return;
+      }
+
+      const room = roomSnapshot.val();
+      const playersCount = getSeatsCount(room.seats);
+
+      if (playersCount < 2) {
+        alert("لا يمكن بدء المباراة قبل انضمام لاعب آخر.");
+        return;
+      }
+
+      if (room.status !== "waiting") {
+        alert("اللعبة بدأت بالفعل.");
+        return;
+      }
+
+      await set(
+        ref(database, "rooms/" + currentRoomCode + "/status"),
+        "playing"
+      );
+
+      console.log("Game started with", playersCount, "players.");
+
+    } catch (error) {
+      console.error("Start game error:", error);
+
+      alert("تعذّر بدء اللعبة. تحقق من اتصال Firebase.");
+    } finally {
+      startButton.disabled = false;
+    }
+  }
+);
+
+// =====================================
+// 16. إرسال إجابة تجريبية
+// =====================================
+
+document.getElementById("submitAnswerBtn").addEventListener(
+  "click",
+  () => {
+    const answer = document.getElementById("answerInput").value.trim();
+    const message = document.getElementById("answerMessage");
+
+    if (!answer) {
+      message.textContent = "اكتب إجابتك أولاً.";
       return;
     }
 
-    if (room.status !== "waiting") {
-      alert("اللعبة بدأت بالفعل.");
-      return;
-    }
+    message.textContent =
+      "تم استلام الإجابة التجريبية. التحقق الذكي سيضاف لاحقاً.";
 
-    await set(
-      ref(database, "rooms/" + currentRoomCode + "/status"),
-      "playing"
-    );
+    const submitButton = document.getElementById("submitAnswerBtn");
 
-    console.log("Game started.");
-
-  } catch (error) {
-
-    console.error("Start game error:", error);
-
-    alert("تعذّر بدء اللعبة. تحقق من اتصال Firebase.");
+    submitButton.disabled = true;
+    submitButton.textContent = "تم إرسال الإجابة";
   }
-});
+);
 
-// =====================================
-// 13. إرسال إجابة تجريبية
-// =====================================
-
-document.getElementById("submitAnswerBtn").addEventListener("click", () => {
-
-  const answer = document.getElementById("answerInput").value.trim();
-  const message = document.getElementById("answerMessage");
-
-  if (!answer) {
-    message.textContent = "اكتب إجابتك أولاً.";
-    return;
-  }
-
-  message.textContent =
-    "تم استلام الإجابة التجريبية. التحقق الذكي سيضاف لاحقاً.";
-
-  document.getElementById("submitAnswerBtn").disabled = true;
-  document.getElementById("submitAnswerBtn").textContent =
-    "تم إرسال الإجابة";
-});
+console.log("Rarity Game initialized.");
