@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -10,327 +9,414 @@
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">⚖</div>
-      <div>
-        <h2>تحدّي الندرة</h2>
-        <span>اختبر ذكاءك واكتشف الأندر</span>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">⚖</div>
+    <div>
+      <h2>تحدّي الندرة</h2>
+      <span>اختبر ذكاءك واكتشف الأندر</span>
+    </div>
+  </div>
+
+  <div class="topbar-actions">
+    <button class="settings-btn" id="settingsBtn">⚙</button>
+    <button class="profile-top-btn" id="profileBtn">👤 بروفايلي</button>
+    <button id="accountActionBtn" class="account-action-btn">Sign Up</button>
+  </div>
+</header>
+
+<main>
+
+  <section class="page active" id="authPage">
+    <div class="hero">
+      <div class="hero-label">مرحباً بك في تحدّي الندرة</div>
+      <h1>استعد لتحدّي<br><span>العقول!</span></h1>
+      <p>سجّل دخولك ونافس أصدقاءك واكتشف من يستطيع إيجاد الإجابة الأندر.</p>
+      <div class="hero-symbol">⚖</div>
+    </div>
+
+    <div class="panel auth-panel">
+      <h2>تسجيل الدخول</h2>
+      <p>أدخل بيانات حسابك للمتابعة.</p>
+
+      <label for="loginEmail">البريد الإلكتروني</label>
+      <input id="loginEmail" type="email" placeholder="example@email.com" autocomplete="email">
+
+      <label for="loginPassword">كلمة المرور</label>
+      <input id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+
+      <button class="primary-btn full" id="loginBtn">تسجيل الدخول</button>
+      <p id="authMessage" class="answer-message"></p>
+
+      <div class="setting-divider"></div>
+      <p class="auth-switch-text">ليس لديك حساب؟</p>
+      <button class="secondary-btn full" id="showRegisterBtn">إنشاء حساب جديد</button>
+      <button class="secondary-btn full" id="guestBtn">الدخول كضيف</button>
+    </div>
+  </section>
+
+  <section class="page" id="registerPage">
+    <button class="back-btn" data-page="authPage">→ رجوع</button>
+
+    <div class="section-heading">
+      <span class="section-icon">👤</span>
+      <h1>إنشاء حساب</h1>
+      <p>أنشئ حسابك وابدأ المنافسة مع أصدقائك.</p>
+    </div>
+
+    <div class="panel auth-panel">
+      <label for="registerName">اسم اللاعب</label>
+      <input id="registerName" type="text" maxlength="20"
+        placeholder="اختر اسماً يظهر للاعبين" autocomplete="nickname">
+
+      <label for="registerUsername">اسم المستخدم (Username)</label>
+      <input id="registerUsername" type="text" minlength="3" maxlength="20"
+        placeholder="مثلاً: mouayyad_10" autocomplete="username"
+        autocapitalize="none" spellcheck="false">
+
+      <small class="field-note">
+        من 3 إلى 20 محرفاً. استخدم الأحرف الإنجليزية الصغيرة والأرقام والشرطة السفلية فقط.
+      </small>
+
+      <label for="registerEmail">البريد الإلكتروني</label>
+      <input id="registerEmail" type="email" placeholder="example@email.com" autocomplete="email">
+
+      <label for="registerPassword">كلمة المرور</label>
+      <input id="registerPassword" type="password" placeholder="6 أحرف على الأقل" autocomplete="new-password">
+
+      <label for="registerConfirmPassword">تأكيد كلمة المرور</label>
+      <input id="registerConfirmPassword" type="password" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password">
+
+      <button class="primary-btn full" id="registerBtn">إنشاء الحساب</button>
+      <p id="registerMessage" class="answer-message"></p>
+
+      <div class="setting-divider"></div>
+      <p class="auth-switch-text">لديك حساب بالفعل؟</p>
+      <button class="secondary-btn full" id="showLoginBtn">تسجيل الدخول</button>
+    </div>
+  </section>
+
+  <section class="page" id="homePage">
+    <div class="hero">
+      <div class="hero-label">تحدّي العقول بدأ</div>
+      <h1>هل تستطيع إيجاد<br><span>الإجابة الأندر؟</span></h1>
+      <p>تحدَّ صديقك في معركة ذكاء وندرة. إجابة واحدة قد تقلب النتيجة بالكامل!</p>
+      <div class="hero-symbol">⚖</div>
+    </div>
+
+    <div class="main-actions">
+      <button class="primary-btn" id="createBtn">
+        <span>＋</span>
+        إنشاء غرفة جديدة
+      </button>
+
+      <div class="join-card">
+        <h3>الانضمام إلى غرفة</h3>
+        <p>أدخل رمز الغرفة الذي أرسله لك صديقك</p>
+        <input id="roomCodeInput" type="text" maxlength="6"
+          placeholder="مثلاً: A8K92B" autocomplete="off">
+        <button class="secondary-btn" id="joinBtn">دخول الغرفة ←</button>
       </div>
     </div>
-    <button class="settings-btn" id="settingsBtn">⚙</button>
-  </header>
 
-  <main>
+    <div class="features">
+      <div class="feature">
+        <span>👥</span>
+        <strong>لاعبون متعددون</strong>
+        <small>منافسة مباشرة</small>
+      </div>
+      <div class="feature">
+        <span>🧠</span>
+        <strong>ذكاء اصطناعي</strong>
+        <small>تقييم الإجابات</small>
+      </div>
+      <div class="feature">
+        <span>🏆</span>
+        <strong>1000 نقطة</strong>
+        <small>أقصى ندرة</small>
+      </div>
+    </div>
+  </section>
 
-    <!-- الصفحة الرئيسية -->
-    <section class="page active" id="homePage">
+  <!-- البروفايل الخاص -->
+  <section class="page" id="profilePage">
+    <button class="back-btn" id="profileBackBtn">→ الرئيسية</button>
 
-      <div class="hero">
-        <div class="hero-label">تحدّي العقول بدأ</div>
-        <h1>هل تستطيع إيجاد<br><span>الإجابة الأندر؟</span></h1>
-        <p>
-          تحدَّ صديقك في معركة ذكاء وندرة.
-          إجابة واحدة قد تقلب النتيجة بالكامل!
-        </p>
-        <div class="hero-symbol">⚖</div>
+    <div class="section-heading">
+      <span class="section-icon">👤</span>
+      <h1>الملف الشخصي</h1>
+      <p>هويتك وإحصائياتك في تحدّي الندرة.</p>
+    </div>
+
+    <div class="panel profile-main-card">
+      <img id="profileAvatar" class="profile-main-avatar"
+        src="avatars/avatars_01.jpg" alt="الصورة الشخصية">
+      <h2 id="profileName">جارٍ التحميل...</h2>
+      <p id="profileUsername" class="profile-username">...</p>
+    </div>
+
+    <div class="profile-stats">
+      <button class="profile-stat-card clickable-stat" type="button">
+        <span class="stat-icon">👥</span>
+        <strong id="profileFriendsCount">—</strong>
+        <small>عدد الأصدقاء</small>
+      </button>
+
+      <div class="profile-stat-card">
+        <span class="stat-icon">⏱</span>
+        <strong id="profilePlaytime">—</strong>
+        <small>وقت اللعب</small>
       </div>
 
-      <div class="main-actions">
-        <button class="primary-btn" id="createBtn">
-          <span>＋</span>
-          إنشاء غرفة جديدة
-        </button>
+      <div class="profile-stat-card">
+        <span class="stat-icon">🧠</span>
+        <strong id="profileIQ">—</strong>
+        <small>نقاط IQ</small>
+      </div>
+    </div>
 
-        <div class="join-card">
-          <h3>الانضمام إلى غرفة</h3>
-          <p>أدخل رمز الغرفة الذي أرسله لك صديقك</p>
-          <input
-            id="roomCodeInput"
-            type="text"
-            maxlength="6"
-            placeholder="مثلاً: A8K92B"
-            autocomplete="off"
-          >
-          <button class="secondary-btn" id="joinBtn">
-            دخول الغرفة ←
-          </button>
+    <div class="panel avatar-panel">
+      <h3>اختر صورتك الشخصية</h3>
+      <p>جميع الصور العشرين متاحة للاختيار.</p>
+      <div id="avatarGallery" class="avatar-gallery"></div>
+      <button id="saveAvatarBtn" class="primary-btn full">حفظ الصورة</button>
+      <p id="avatarMessage" class="answer-message"></p>
+    </div>
+
+    <div class="panel profile-info-panel">
+      <h3>عن إحصائياتك</h3>
+      <p>عدد الأصدقاء ووقت اللعب ونقاط IQ هي إحصائيات داخل اللعبة.</p>
+      <p>نقاط IQ هي نقاط داخل اللعبة، وليست مقياساً للذكاء الحقيقي.</p>
+    </div>
+  </section>
+
+  <!-- صفحة الأصدقاء -->
+  <section class="page" id="friendsPage">
+    <button class="back-btn" id="friendsBackBtn">→ الملف الشخصي</button>
+
+    <div class="section-heading">
+      <span class="section-icon">👥</span>
+      <h1>الأصدقاء</h1>
+      <p>إدارة أصدقائك وطلبات الصداقة.</p>
+    </div>
+
+    <div class="panel">
+      <div class="friends-tabs" id="friendsTabs"></div>
+      <h3 id="friendsPageTitle">قائمة الأصدقاء</h3>
+
+      <div id="friendsSearchPanel">
+        <p>ابحث عن لاعب باستخدام اسم المستخدم.</p>
+        <div class="friends-search-row">
+          <input id="friendsSearchInput" type="text"
+            placeholder="@username" maxlength="21"
+            autocapitalize="none" spellcheck="false">
+          <button id="friendsSearchButton" class="primary-btn" type="button">بحث</button>
+        </div>
+        <p id="friendsMessage" class="answer-message"></p>
+        <div id="friendsSearchResults" class="friends-list"></div>
+      </div>
+
+      <div id="friendsPageList" class="friends-list"></div>
+    </div>
+  </section>
+
+  <!-- البروفايل العام -->
+  <section class="page" id="publicProfilePage">
+    <button class="back-btn" id="publicProfileBackBtn">→ رجوع</button>
+
+    <div class="section-heading">
+      <span class="section-icon">👤</span>
+      <h1>الملف الشخصي للاعب</h1>
+      <p>معلومات اللاعب وإحصائياته العامة.</p>
+    </div>
+
+    <div class="panel profile-main-card">
+      <img id="publicProfileAvatar" class="profile-main-avatar"
+        src="avatars/avatars_01.jpg" alt="الصورة الشخصية">
+      <h2 id="publicProfileName">جارٍ التحميل...</h2>
+      <p id="publicProfileUsername" class="profile-username"></p>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat-card">
+        <span class="stat-icon">👥</span>
+        <strong id="publicProfileFriendsCount">—</strong>
+        <small>عدد الأصدقاء</small>
+      </div>
+
+      <div class="profile-stat-card">
+        <span class="stat-icon">⏱</span>
+        <strong id="publicProfilePlaytime">—</strong>
+        <small>وقت اللعب</small>
+      </div>
+
+      <div class="profile-stat-card">
+        <span class="stat-icon">🧠</span>
+        <strong id="publicProfileIQ">—</strong>
+        <small>نقاط IQ</small>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>أصدقاء هذا اللاعب</h3>
+      <div id="publicProfileFriends" class="friends-list"></div>
+    </div>
+  </section>
+
+  <section class="page" id="createPage">
+    <button class="back-btn" data-page="homePage">→ رجوع</button>
+
+    <div class="section-heading">
+      <span class="section-icon">🏠</span>
+      <h1>إنشاء مباراة</h1>
+      <p>اختر وضع اللعب وجهّز منافستك.</p>
+    </div>
+
+    <div class="panel">
+      <h3>وضع اللعب</h3>
+      <p>اختر المجال الذي تريد التحدي فيه.</p>
+
+      <div class="mode-options">
+        <button class="mode-option selected" data-mode="classic"><span>🎲</span><strong>كلاسيكي</strong><small>جميع المجالات</small></button>
+        <button class="mode-option" data-mode="geography"><span>🌍</span><strong>جغرافيا</strong><small>دول ومدن ومعالم</small></button>
+        <button class="mode-option" data-mode="anime"><span>⛩️</span><strong>أنمي</strong><small>شخصيات وأعمال</small></button>
+        <button class="mode-option" data-mode="sports"><span>🏆</span><strong>رياضة</strong><small>رياضات متنوعة</small></button>
+        <button class="mode-option" data-mode="history"><span>🏛️</span><strong>تاريخ</strong><small>حضارات وأحداث</small></button>
+        <button class="mode-option" data-mode="science"><span>🔬</span><strong>علوم</strong><small>اكتشافات واختراعات</small></button>
+        <button class="mode-option" data-mode="animals"><span>🦁</span><strong>حيوانات</strong><small>كائنات وطبيعة</small></button>
+        <button class="mode-option" data-mode="gaming"><span>🎮</span><strong>ألعاب</strong><small>ألعاب إلكترونية</small></button>
+        <button class="mode-option" data-mode="movies"><span>🎬</span><strong>أفلام ومسلسلات</strong><small>أعمال وشخصيات</small></button>
+        <button class="mode-option" data-mode="culture"><span>🧠</span><strong>ثقافة وتفكير</strong><small>معلومات وفن وأدب</small></button>
+      </div>
+
+      <div class="setting-divider"></div>
+      <h3>عدد الجولات</h3>
+      <div class="round-options">
+        <button class="round-option selected" data-rounds="5"><strong>5</strong><span>جولات</span></button>
+        <button class="round-option" data-rounds="10"><strong>10</strong><span>جولات</span></button>
+      </div>
+
+      <div class="setting-divider"></div>
+      <h3>مدة الإجابة</h3>
+      <div class="time-options">
+        <button class="time-option" data-time="30"><strong>30</strong><span>ثانية</span></button>
+        <button class="time-option selected" data-time="40"><strong>40</strong><span>ثانية</span></button>
+        <button class="time-option" data-time="60"><strong>60</strong><span>ثانية</span></button>
+      </div>
+
+      <div class="setting-divider"></div>
+      <h3>الحد الأقصى للاعبين</h3>
+      <p>حدد عدد اللاعبين الذين يمكنهم الانضمام إلى غرفتك.</p>
+
+      <div class="player-count-options">
+        <button class="player-count-option selected" data-players="2">2</button>
+        <button class="player-count-option" data-players="3">3</button>
+        <button class="player-count-option" data-players="4">4</button>
+        <button class="player-count-option" data-players="5">5</button>
+        <button class="player-count-option" data-players="6">6</button>
+        <button class="player-count-option" data-players="7">7</button>
+        <button class="player-count-option" data-players="8">8</button>
+        <button class="player-count-option" data-players="9">9</button>
+        <button class="player-count-option" data-players="10">10</button>
+      </div>
+
+      <button class="primary-btn full" id="confirmCreate">إنشاء الغرفة</button>
+    </div>
+  </section>
+
+  <section class="page" id="waitingPage">
+    <button class="back-btn" data-page="homePage">→ الرئيسية</button>
+
+    <div class="waiting-content">
+      <div class="waiting-icon">👥</div>
+      <h1>غرفتك جاهزة!</h1>
+      <p>أرسل رمز الغرفة إلى صديقك.</p>
+
+      <div class="room-code-box">
+        <small>رمز الغرفة</small>
+        <div class="room-code" id="generatedCode">------</div>
+        <button class="copy-btn" id="copyCodeBtn">نسخ الرمز</button>
+      </div>
+
+      <div class="players-box">
+        <div class="player">
+          <div class="avatar">👤</div>
+          <strong>أنت</strong>
+          <span class="online-status">متصل</span>
+        </div>
+        <div class="vs">VS</div>
+        <div class="player">
+          <div class="avatar">❔</div>
+          <strong>الخصم</strong>
+          <span class="waiting-status" id="opponentStatus">بانتظار اللاعب</span>
         </div>
       </div>
 
-      <div class="features">
-        <div class="feature">
-          <span>👥</span>
-          <strong>لاعبان</strong>
-          <small>منافسة مباشرة</small>
-        </div>
-        <div class="feature">
-          <span>🧠</span>
-          <strong>ذكاء اصطناعي</strong>
-          <small>تقييم الإجابات</small>
-        </div>
-        <div class="feature">
-          <span>🏆</span>
-          <strong>1000 نقطة</strong>
-          <small>أقصى ندرة</small>
-        </div>
-      </div>
+      <div class="waiting-note">الغرفة متصلة بالإنترنت. بانتظار صديقك.</div>
+      <button class="primary-btn full" id="startPreviewBtn">بدء المباراة</button>
+    </div>
+  </section>
 
-    </section>
+  <section class="page" id="gamePage">
+    <button class="back-btn" data-page="homePage">→ الرئيسية</button>
 
-    <!-- إنشاء مباراة -->
-    <section class="page" id="createPage">
+    <div class="game-header">
+      <span>الجولة <b id="roundNumber">1</b></span>
+      <span class="timer">⏱ <b id="timerValue">40</b> ثانية</span>
+    </div>
 
-      <button class="back-btn" data-page="homePage">→ رجوع</button>
+    <div class="question-card">
+      <span class="question-label">سؤال الجولة</span>
+      <h2 id="questionText">اذكر دولة إفريقية غير مشهورة.</h2>
+      <p>فكّر جيداً، فقد تكون إجابتك هي الأندر!</p>
+    </div>
 
-      <div class="section-heading">
-        <span class="section-icon">🏠</span>
-        <h1>إنشاء مباراة</h1>
-        <p>اختر وضع اللعب وجهّز منافستك.</p>
-      </div>
+    <div class="answer-card">
+      <label for="answerInput">إجابتك</label>
+      <input id="answerInput" placeholder="اكتب إجابتك هنا...">
+      <button class="primary-btn full" id="submitAnswerBtn">إرسال الإجابة</button>
+      <p id="answerMessage" class="answer-message"></p>
+    </div>
 
-      <div class="panel">
+    <div class="score-preview">
+      <span>نقاط الندرة</span>
+      <strong>؟ / 1000</strong>
+      <small>سيظهر التقييم بعد كشف الإجابتين.</small>
+    </div>
+  </section>
 
-        <h3>وضع اللعب</h3>
-        <p>اختر المجال الذي تريد التحدي فيه.</p>
+  <section class="page" id="settingsPage">
+    <button class="back-btn" data-page="homePage">→ رجوع</button>
 
-        <div class="mode-options">
+    <div class="section-heading">
+      <span class="section-icon">⚙</span>
+      <h1>الإعدادات</h1>
+      <p>إعدادات اللعبة وإدارة الحساب.</p>
+    </div>
 
-          <button class="mode-option selected" data-mode="classic">
-            <span>🎲</span>
-            <strong>كلاسيكي</strong>
-            <small>جميع المجالات</small>
-          </button>
+    <div class="panel">
+      <h3>منطقة الخطر</h3>
+      <p>حذف الحساب إجراء نهائي، ولا يمكن التراجع عنه.</p>
+      <button class="danger-btn full" id="deleteAccountBtn">حذف الحساب نهائياً</button>
+    </div>
 
-          <button class="mode-option" data-mode="geography">
-            <span>🌍</span>
-            <strong>جغرافيا</strong>
-            <small>دول ومدن ومعالم</small>
-          </button>
+    <div class="panel">
+      <h3>تحدّي الندرة</h3>
+      <p>الإصدار الأول - نسخة تجريبية</p>
+      <p>اللغة: العربية</p>
+      <p>نظام النقاط: من 0 إلى 1000</p>
+    </div>
+  </section>
 
-          <button class="mode-option" data-mode="anime">
-            <span>⛩️</span>
-            <strong>أنمي</strong>
-            <small>شخصيات وأعمال</small>
-          </button>
+</main>
 
-          <button class="mode-option" data-mode="sports">
-            <span>🏆</span>
-            <strong>رياضة</strong>
-            <small>رياضات متنوعة</small>
-          </button>
+<footer>
+  <span>تحدّي الندرة</span>
+  <span>صُمّم للمنافسة الذكية</span>
+</footer>
 
-          <button class="mode-option" data-mode="history">
-            <span>🏛️</span>
-            <strong>تاريخ</strong>
-            <small>حضارات وأحداث</small>
-          </button>
-
-          <button class="mode-option" data-mode="science">
-            <span>🔬</span>
-            <strong>علوم</strong>
-            <small>اكتشافات واختراعات</small>
-          </button>
-
-          <button class="mode-option" data-mode="animals">
-            <span>🦁</span>
-            <strong>حيوانات</strong>
-            <small>كائنات وطبيعة</small>
-          </button>
-
-          <button class="mode-option" data-mode="gaming">
-            <span>🎮</span>
-            <strong>ألعاب</strong>
-            <small>ألعاب إلكترونية</small>
-          </button>
-
-          <button class="mode-option" data-mode="movies">
-            <span>🎬</span>
-            <strong>أفلام ومسلسلات</strong>
-            <small>أعمال وشخصيات</small>
-          </button>
-
-          <button class="mode-option" data-mode="culture">
-            <span>🧠</span>
-            <strong>ثقافة وتفكير</strong>
-            <small>معلومات وفن وأدب</small>
-          </button>
-
-        </div>
-
-        <div class="setting-divider"></div>
-
-        <h3>عدد الجولات</h3>
-
-        <div class="round-options">
-          <button class="round-option selected" data-rounds="5">
-            <strong>5</strong>
-            <span>جولات</span>
-          </button>
-
-          <button class="round-option" data-rounds="10">
-            <strong>10</strong>
-            <span>جولات</span>
-          </button>
-        </div>
-
-        <div class="setting-divider"></div>
-
-        <h3>مدة الإجابة</h3>
-
-        <div class="time-options">
-
-          <button class="time-option" data-time="30">
-            <strong>30</strong>
-            <span>ثانية</span>
-          </button>
-
-          <button class="time-option selected" data-time="40">
-            <strong>40</strong>
-            <span>ثانية</span>
-          </button>
-
-          <button class="time-option" data-time="60">
-            <strong>60</strong>
-            <span>ثانية</span>
-          </button>
-
-        </div>
-
-                <div class="setting-divider"></div>
-
-        <h3>الحد الأقصى للاعبين</h3>
-        <p>حدد عدد اللاعبين الذين يمكنهم الانضمام إلى غرفتك.</p>
-
-        <div class="player-count-options">
-
-          <button class="player-count-option selected" data-players="2">
-            2
-          </button>
-
-          <button class="player-count-option" data-players="3">3</button>
-          <button class="player-count-option" data-players="4">4</button>
-          <button class="player-count-option" data-players="5">5</button>
-          <button class="player-count-option" data-players="6">6</button>
-          <button class="player-count-option" data-players="7">7</button>
-          <button class="player-count-option" data-players="8">8</button>
-          <button class="player-count-option" data-players="9">9</button>
-          <button class="player-count-option" data-players="10">10</button>
-
-        </div>
-
-        <button class="primary-btn full" id="confirmCreate">
-          إنشاء الغرفة
-        </button>
-
-      </div>
-    </section>
-
-    <!-- انتظار اللاعبين -->
-    <section class="page" id="waitingPage">
-
-      <button class="back-btn" data-page="homePage">→ الرئيسية</button>
-
-      <div class="waiting-content">
-        <div class="waiting-icon">👥</div>
-        <h1>غرفتك جاهزة!</h1>
-        <p>أرسل رمز الغرفة إلى صديقك.</p>
-
-        <div class="room-code-box">
-          <small>رمز الغرفة</small>
-          <div class="room-code" id="generatedCode">------</div>
-          <button class="copy-btn" id="copyCodeBtn">نسخ الرمز</button>
-        </div>
-
-        <div class="players-box">
-          <div class="player">
-            <div class="avatar">👤</div>
-            <strong>أنت</strong>
-            <span class="online-status">متصل</span>
-          </div>
-
-          <div class="vs">VS</div>
-
-          <div class="player">
-            <div class="avatar">❔</div>
-            <strong>الخصم</strong>
-            <span class="waiting-status" id="opponentStatus">بانتظار اللاعب</span>
-          </div>
-        </div>
-
-        <div class="waiting-note">
-          الغرفة متصلة بالإنترنت. بانتظار صديقك.
-        </div>
-
-        <button class="primary-btn full" id="startPreviewBtn">
-          بدء المباراة
-        </button>
-      </div>
-
-    </section>
-
-    <!-- شاشة اللعب -->
-    <section class="page" id="gamePage">
-
-      <button class="back-btn" data-page="homePage">→ الرئيسية</button>
-
-      <div class="game-header">
-        <span>الجولة <b id="roundNumber">1</b></span>
-        <span class="timer">⏱ <b id="timerValue">40</b> ثانية</span>
-      </div>
-
-      <div class="question-card">
-        <span class="question-label">سؤال الجولة</span>
-        <h2 id="questionText">اذكر دولة إفريقية غير مشهورة.</h2>
-        <p>فكّر جيداً، فقد تكون إجابتك هي الأندر!</p>
-      </div>
-
-      <div class="answer-card">
-        <label for="answerInput">إجابتك</label>
-        <input id="answerInput" placeholder="اكتب إجابتك هنا..." />
-        <button class="primary-btn full" id="submitAnswerBtn">
-          إرسال الإجابة
-        </button>
-        <p id="answerMessage" class="answer-message"></p>
-      </div>
-
-      <div class="score-preview">
-        <span>نقاط الندرة</span>
-        <strong>؟ / 1000</strong>
-        <small>سيظهر التقييم بعد كشف الإجابتين.</small>
-      </div>
-
-    </section>
-
-    <!-- الإعدادات -->
-    <section class="page" id="settingsPage">
-
-      <button class="back-btn" data-page="homePage">→ رجوع</button>
-
-      <div class="section-heading">
-        <span class="section-icon">⚙</span>
-        <h1>الإعدادات</h1>
-        <p>إعدادات اللعبة ستتوفر تدريجياً.</p>
-      </div>
-
-      <div class="panel">
-        <h3>تحدّي الندرة</h3>
-        <p>الإصدار الأول - نسخة تجريبية</p>
-        <p>اللغة: العربية</p>
-        <p>مدة الجولة: 40 ثانية</p>
-        <p>نظام النقاط: من 0 إلى 1000</p>
-      </div>
-
-    </section>
-
-  </main>
-
-  <footer>
-    <span>تحدّي الندرة</span>
-    <span>صُمّم للمنافسة الذكية</span>
-  </footer>
-
-  <script type="module" src="app.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module" src="profile.js"></script>
 
 </body>
 </html>
