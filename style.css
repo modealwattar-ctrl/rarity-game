@@ -1006,3 +1006,23 @@ footer {
     font-size: 11px;
   }
 }
+/* أزرار مغادرة الغرفة والمباراة */
+
+.exit-room-btn,
+.exit-game-btn {
+  display: block;
+  width: 100%;
+  margin-bottom: 15px;
+  padding: 13px;
+  border: 1px solid #ef4444;
+  border-radius: 12px;
+  background: #fff1f2;
+  color: #dc2626;
+  font-weight: bold;
+  text-align: center;
+}
+
+.exit-room-btn:hover,
+.exit-game-btn:hover {
+  background: #fee2e2;
+}

@@ -10,7 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
-  getDatabase, ref, set, get, onValue, runTransaction
+  getDatabase, ref, set, get, onValue, runTransaction, remove
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const firebaseApp = initializeApp(firebaseConfig);
@@ -23,6 +23,8 @@ let registrationInProgress = false;
 let currentRoomCode = "";
 let currentRoomRef = null;
 let currentRole = null;
+let currentSeatNumber = null;
+let leavingRoom = false;
 let stopRoomListener = null;
 let gamePageOpened = false;
 let gameStartedAt = null;
@@ -41,18 +43,20 @@ function startPlaytime() {
 async function savePlaytime() {
   if (!isPermanentAccount()) {
     gameStartedAt = null;
-    return;
+    return true;
   }
 
-  if (gameStartedAt === null || playtimeSaving) return;
+  if (gameStartedAt === null) return true;
+  if (playtimeSaving) return false;
 
   playtimeSaving = true;
-  const elapsedSeconds = Math.floor((Date.now() - gameStartedAt) / 1000);
+  const originalStartedAt = gameStartedAt;
+  const elapsedSeconds = Math.floor((Date.now() - originalStartedAt) / 1000);
   gameStartedAt = null;
 
   if (elapsedSeconds <= 0) {
     playtimeSaving = false;
-    return;
+    return true;
   }
 
   try {
@@ -65,11 +69,13 @@ async function savePlaytime() {
 
     if (!result.committed) throw new Error("PLAYTIME_SAVE_NOT_COMMITTED");
     console.log("Playtime saved:", elapsedSeconds);
+    return true;
   } catch (error) {
     console.error("Playtime save error:", error);
     if (isPermanentAccount()) {
-      gameStartedAt = Date.now() - elapsedSeconds * 1000;
+      gameStartedAt = originalStartedAt;
     }
+    return false;
   } finally {
     playtimeSaving = false;
   }
@@ -128,9 +134,13 @@ function showPage(pageId) {
   }
 }
 
-function leaveGamePage(destination) {
+async function leaveGamePage(destination) {
   if (document.getElementById("gamePage")?.classList.contains("active")) {
-    savePlaytime();
+    const saved = await savePlaytime();
+    if (!saved) {
+      alert("تعذّر حفظ وقت اللعب. تحقق من اتصال الإنترنت وحاول مجدداً.");
+      return;
+    }
     gamePageOpened = false;
   }
   showPage(destination);
@@ -155,7 +165,7 @@ document.getElementById("createBtn").addEventListener("click", () => {
   showPage("createPage");
 });
 
-function showAuthMessage(id, message) {
+function showAuthMessage(id,message) {
   const element = document.getElementById(id);
   if (element) element.textContent = message;
 }
@@ -267,6 +277,9 @@ document.getElementById("accountActionBtn").addEventListener("click", async () =
     currentRoomCode = "";
     currentRoomRef = null;
     currentRole = null;
+    currentSeatNumber = null;
+    leavingRoom = false;
+    gameStartedAt = null;
     gamePageOpened = false;
   } catch (error) {
     console.error("Logout error:", error);
@@ -488,6 +501,9 @@ document.getElementById("deleteAccountBtn").addEventListener("click", async () =
     currentRoomCode = "";
     currentRoomRef = null;
     currentRole = null;
+    currentSeatNumber = null;
+    leavingRoom = false;
+    gameStartedAt = null;
     gamePageOpened = false;
     alert("تم حذف الحساب بنجاح.");
   } catch (error) {
@@ -588,6 +604,8 @@ function listenToRoom() {
   stopRoomListener = onValue(currentRoomRef, snapshot => {
     const room = snapshot.val();
 
+    if (leavingRoom) return;
+
     if (!room) {
       savePlaytime();
       gamePageOpened = false;
@@ -652,6 +670,8 @@ document.getElementById("confirmCreate").addEventListener("click", async () => {
       currentRoomCode = code;
       currentRoomRef = roomRef;
       currentRole = "host";
+      currentSeatNumber = 1;
+      leavingRoom = false;
       created = true;
       break;
     }
@@ -751,6 +771,13 @@ document.getElementById("joinBtn").addEventListener("click", async () => {
 
     const finalSnapshot = await get(roomRef);
     if (!finalSnapshot.exists() || finalSnapshot.val().status !== "waiting") {
+      if (reservedSeat !== null) {
+        try {
+          await remove(ref(database, `rooms/${code}/seats/${reservedSeat}`));
+        } catch (releaseError) {
+          console.error("Reserved seat release error:", releaseError);
+        }
+      }
       alert("المباراة بدأت بالفعل أو لم تعد الغرفة موجودة.");
       return;
     }
@@ -758,6 +785,8 @@ document.getElementById("joinBtn").addEventListener("click", async () => {
     currentRoomCode = code;
     currentRoomRef = roomRef;
     currentRole = "guest";
+    currentSeatNumber = reservedSeat;
+    leavingRoom = false;
     document.getElementById("generatedCode").textContent = code;
 
     gamePageOpened = false;
@@ -832,4 +861,94 @@ document.getElementById("submitAnswerBtn").addEventListener("click", () => {
   button.textContent = "تم إرسال الإجابة";
 });
 
+async function leaveCurrentRoom(isGameExit = false) {
+  if (leavingRoom) return;
+
+  if (!currentRoomCode || !currentRoomRef || !currentRole) {
+    alert("لا توجد غرفة نشطة للخروج منها.");
+    return;
+  }
+
+  const isHost = currentRole === "host";
+  const message = isHost
+    ? (isGameExit
+        ? "تحذير: خروجك سيُنهي المباراة ويحذف الغرفة ويُخرج جميع اللاعبين. هل تريد المتابعة؟"
+        : "هل أنت متأكد؟ سيؤدي خروجك إلى حذف الغرفة وإخراج جميع اللاعبين.")
+    : (isGameExit
+        ? "هل تريد مغادرة المباراة؟ سيتم تحرير مقعدك فقط."
+        : "هل تريد مغادرة الغرفة؟ سيتم تحرير مقعدك فقط.");
+
+  if (!confirm(message)) return;
+
+  leavingRoom = true;
+
+  try {
+    // لا نغادر المباراة قبل التأكد من حفظ وقت اللعب للحسابات الدائمة.
+    if (isGameExit) {
+      const saved = await savePlaytime();
+      if (!saved) {
+        throw new Error("PLAYTIME_SAVE_FAILED");
+      }
+    }
+
+    if (isHost) {
+      await remove(currentRoomRef);
+    } else {
+      if (!Number.isInteger(Number(currentSeatNumber)) ||
+          Number(currentSeatNumber) < 2 ||
+          Number(currentSeatNumber) > 10) {
+        throw new Error("INVALID_SEAT_NUMBER");
+      }
+
+      await remove(ref(
+        database,
+        `rooms/${currentRoomCode}/seats/${currentSeatNumber}`
+      ));
+    }
+
+    if (stopRoomListener) {
+      stopRoomListener();
+      stopRoomListener = null;
+    }
+
+    currentRoomCode = "";
+    currentRoomRef = null;
+    currentRole = null;
+    currentSeatNumber = null;
+    gamePageOpened = false;
+    gameStartedAt = null;
+    leavingRoom = false;
+
+    const answerInput = document.getElementById("answerInput");
+    const answerMessage = document.getElementById("answerMessage");
+    const submitButton = document.getElementById("submitAnswerBtn");
+    if (answerInput) answerInput.value = "";
+    if (answerMessage) answerMessage.textContent = "";
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "إرسال الإجابة";
+    }
+
+    showPage("homePage");
+  } catch (error) {
+    console.error("Leave room error:", error);
+    leavingRoom = false;
+
+    if (error.message === "PLAYTIME_SAVE_FAILED") {
+      alert("تعذّر حفظ وقت اللعب، لذلك لم يتم إخراجك من المباراة. تحقق من الإنترنت وحاول مجدداً.");
+    } else if (error.message === "INVALID_SEAT_NUMBER") {
+      alert("تعذّر تحديد مقعدك في الغرفة. لم يتم تنفيذ الخروج.");
+    } else {
+      alert("تعذّر الخروج من الغرفة. لم يتم تغيير بياناتك. تحقق من الاتصال وقواعد Firebase ثم حاول مجدداً.");
+    }
+  }
+}
+
 console.log("Rarity Game initialized.");
+document.getElementById("exitRoomBtn")?.addEventListener("click", () => {
+  leaveCurrentRoom(false);
+});
+
+document.getElementById("exitGameBtn")?.addEventListener("click", () => {
+  leaveCurrentRoom(true);
+});

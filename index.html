@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -138,7 +139,6 @@
     </div>
   </section>
 
-  <!-- البروفايل الخاص -->
   <section class="page" id="profilePage">
     <button class="back-btn" id="profileBackBtn">→ الرئيسية</button>
 
@@ -190,7 +190,6 @@
     </div>
   </section>
 
-  <!-- صفحة الأصدقاء -->
   <section class="page" id="friendsPage">
     <button class="back-btn" id="friendsBackBtn">→ الملف الشخصي</button>
 
@@ -220,7 +219,6 @@
     </div>
   </section>
 
-  <!-- البروفايل العام -->
   <section class="page" id="publicProfilePage">
     <button class="back-btn" id="publicProfileBackBtn">→ رجوع</button>
 
@@ -325,7 +323,9 @@
   </section>
 
   <section class="page" id="waitingPage">
-    <button class="back-btn" data-page="homePage">→ الرئيسية</button>
+    <button class="back-btn exit-room-btn" id="exitRoomBtn" type="button">
+      خروج من الغرفة
+    </button>
 
     <div class="waiting-content">
       <div class="waiting-icon">👥</div>
@@ -358,7 +358,9 @@
   </section>
 
   <section class="page" id="gamePage">
-    <button class="back-btn" data-page="homePage">→ الرئيسية</button>
+    <button class="back-btn exit-game-btn" id="exitGameBtn" type="button">
+      خروج من المباراة
+    </button>
 
     <div class="game-header">
       <span>الجولة <b id="roundNumber">1</b></span>
